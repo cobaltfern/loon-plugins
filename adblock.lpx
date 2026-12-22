@@ -1,0 +1,9 @@
+#!name = Henry 去开屏广告
+#!desc = 各 App 开屏/广告接口拦截，按 App 分组维护
+#!author = koda
+#!date = 2026-12-22
+#!tag = 去广告,开屏
+
+[Rule]
+# 东方财富：开屏广告接口（2026-12-22 实测，勿拦 appadvise，那是动态流）
+DOMAIN,emdcadvertise.eastmoney.com,REJECT
