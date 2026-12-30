@@ -9,6 +9,8 @@ const KEY_COOKIE = 'mmb_checkin_cookie';
 const KEY_BODY = 'mmb_login_body';
 const KEY_USERNAME = 'mmb_username';
 const KEY_DEVICEID = 'mmb_deviceid';
+const KEY_LOTTERY_URL = 'mmb_lottery_url';
+const KEY_LOTTERY_BODY = 'mmb_lottery_body';
 
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 - mmbWebBrowse - ios';
 
@@ -49,6 +51,13 @@ if (typeof $request !== 'undefined' && $request && $request.url) {
         if (username) $persistentStore.write(username, KEY_USERNAME);
         if (deviceid) $persistentStore.write(deviceid, KEY_DEVICEID);
         notify('Cookie 已保存', '自动签到已就绪');
+      }
+    }
+    if (/lottery|draw|choujiang|turntable|dazhuanpan|prize|wheel/i.test(url) && body !== undefined) {
+      if ($persistentStore.read(KEY_LOTTERY_URL) !== url || $persistentStore.read(KEY_LOTTERY_BODY) !== body) {
+        $persistentStore.write(url, KEY_LOTTERY_URL);
+        $persistentStore.write(body || '', KEY_LOTTERY_BODY);
+        notify('抽奖接口已保存', '以后每天自动抽奖');
       }
     }
   } catch (e) {
@@ -94,7 +103,16 @@ if (typeof $request !== 'undefined' && $request && $request.url) {
         } else {
           notify('签到请求已发送', text.slice(0, 120) || ('HTTP ' + (resp2 && resp2.status)));
         }
-        $done();
+        const lotUrl = $persistentStore.read(KEY_LOTTERY_URL);
+        if (lotUrl) {
+          $httpClient.post({ url: lotUrl, headers: baseHeaders(cookie), body: $persistentStore.read(KEY_LOTTERY_BODY) || '' }, function (err3, resp3, data3) {
+            if (err3) notify('抽奖失败', String(err3));
+            else notify('抽奖完成', String(data3 || '').slice(0, 120));
+            $done();
+          });
+        } else {
+          $done();
+        }
       });
     });
   }
