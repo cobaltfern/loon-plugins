@@ -38,8 +38,9 @@ if (typeof $request !== 'undefined' && $request && $request.url) {
   try {
     if (/\/taolijin\/login\.aspx/.test(url) && !('savedata' in headers) && body) {
       if ($persistentStore.read(KEY_BODY) !== body) {
+        const first = !$persistentStore.read(KEY_BODY);
         $persistentStore.write(body, KEY_BODY);
-        notify('登录信息已保存', '自动签到已就绪');
+        if (first) notify('登录信息已保存', '自动签到已就绪');
       }
     } else if (/\/taolijin\/logserver\.aspx/.test(url)) {
       const cookie = headers['Cookie'] || headers['cookie'] || '';
@@ -47,10 +48,11 @@ if (typeof $request !== 'undefined' && $request && $request.url) {
       const username = (body.match(/username=([^&]*)/) || [])[1] || '';
       if (cookie && ($persistentStore.read(KEY_COOKIE) !== cookie ||
           $persistentStore.read(KEY_USERNAME) !== username)) {
+        const first = !$persistentStore.read(KEY_COOKIE);
         $persistentStore.write(cookie, KEY_COOKIE);
         if (username) $persistentStore.write(username, KEY_USERNAME);
         if (deviceid) $persistentStore.write(deviceid, KEY_DEVICEID);
-        notify('Cookie 已保存', '自动签到已就绪');
+        if (first) notify('Cookie 已保存', '自动签到已就绪');
       }
     }
     if (/lottery|draw|choujiang|turntable|dazhuanpan|prize|wheel/i.test(url) && body !== undefined) {
